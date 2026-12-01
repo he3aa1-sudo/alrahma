@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="دوامي الرحمة">
   <link rel="manifest" href="./manifest.json">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <title>الرحمة للمقاولات الكهروميكانيكية | الحضور والانصراف</title>
   <style>
     :root {
@@ -337,7 +338,7 @@
         </div>
         <label class="consent-row" for="photoConsent">
           <input id="photoConsent" type="checkbox">
-          أوافق على التقاط صورتي عند التسجيل وحفظها محلياً مع السجل لمراجعتها.
+          أوافق على جمع اسمي وصورتي والموقع والوقت وارسالها إلى المشرف عبر قاعدة بيانات سحابية آمنة.
         </label>
         <div class="verification-warning">
           الصورة المحفوظة لا تُرسل للمسؤول أو لأي خادم. لا توجد مقارنة آلية مع صورة مرجعية؛ مراجعة الصورة يدوية على هذا الجهاز فقط.
@@ -413,6 +414,11 @@
       var deviceBox = document.getElementById("deviceState");
       var locationBox = document.getElementById("locationState");
       var cameraBox = document.getElementById("cameraBox");
+      var SUPABASE_URL = "https://qpjuzmzzjqdhiahqmvvq.supabase.co";
+      var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_OQccDNb6woIlp7imiBAKQA_0FGoMj40";
+      var supabaseClient = window.supabase && window.supabase.createClient
+        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+        : null;
 
       function safeRead(key, fallback) {
         try {
@@ -621,10 +627,32 @@
           var log = getLog();
           log.push(entry);
           if (!safeWrite(STORAGE_KEYS.log, log)) return;
+          var cloudSaved = false;
+          if (supabaseClient) {
+            try {
+              var { error } = await supabaseClient.from("attendance_records").insert({
+                employee_name: entry.employeeName,
+                action: entry.action,
+                latitude: entry.latitude,
+                longitude: entry.longitude,
+                accuracy: entry.accuracy,
+                photo: entry.photo,
+                consent_at: entry.photoConsentAt
+              });
+              cloudSaved = !error;
+              if (error) console.error("Supabase insert failed:", error.message);
+            } catch (error) {
+              console.error("Cloud sync failed:", error);
+            }
+          }
           paintIndicator(locationBox,
             "تم تحديد الموقع بدقة تقريبية " + Math.round(position.coords.accuracy) + " متر. الموقع محفوظ في هذا المتصفح فقط.",
             true);
-          showState("تم تسجيل " + (action === "in" ? "الحضور" : "الانصراف") + " محلياً. لم يتم التحقق من تطابق الوجه.", "success");
+          showState(
+            "تم تسجيل " + (action === "in" ? "الحضور" : "الانصراف") +
+            (cloudSaved ? " وإرسال البيانات إلى لوحة المشرف السحابية." : " محلياً؛ تعذر إرسال النسخة السحابية."),
+            cloudSaved ? "success" : "warning"
+          );
           renderLog();
           photoData = "";
           document.getElementById("photoConsent").checked = false;
