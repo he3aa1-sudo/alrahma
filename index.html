@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#123c35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="دوامي الرحمة">
+  <link rel="manifest" href="./manifest.json">
+  <title>الرحمة للمقاولات الكهروميكانيكية | الحضور والانصراف</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18332f;
+      --muted: #6b7b76;
+      --green: #176b55;
+      --green-dark: #123c35;
+      --surface: #ffffff;
+      --canvas: #f3f6f3;
+      --line: #e2eae5;
+      --red: #b64242;
+      --amber: #8b5a12;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    .consent-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 13px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 400;
+    }
+    .consent-row input { flex: 0 0 auto; width: 18px; min-height: 18px; margin: 1px 0 0; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--canvas);
+      min-height: 100vh;
+    }
+
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      min-height: 72px;
+      padding: 14px max(20px, calc((100vw - 1120px) / 2));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      color: #fff;
+      background: var(--green-dark);
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #e7f2eb;
+      color: var(--green-dark);
+      font-size: 21px;
+      font-weight: 800;
+    }
+    .brand-name { font-size: 20px; font-weight: 750; }
+    .brand-caption { margin-top: 2px; color: #d3e2dc; font-size: 12px; }
+    .today { color: #e4eee9; font-size: 14px; text-align: left; }
+
+    main { width: min(1120px, calc(100% - 32px)); margin: 28px auto 48px; }
+    .notice {
+      padding: 13px 16px;
+      border: 1px solid #eddbad;
+      border-radius: 12px;
+      color: #63450f;
+      background: #fff8e6;
+      line-height: 1.7;
+      font-size: 14px;
+    }
+
+    .heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0 16px;
+    }
+    h1 { margin: 0; font-size: clamp(24px, 4vw, 32px); }
+    .subheading { margin-top: 7px; color: var(--muted); font-size: 14px; }
+    .clock {
+      color: var(--green);
+      font-size: 25px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(290px, .75fr);
+      gap: 18px;
+    }
+    .card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--surface);
+      box-shadow: 0 5px 20px rgb(22 57 45 / 4%);
+    }
+    .card h2 { margin: 0 0 18px; font-size: 18px; }
+    .field { margin-bottom: 15px; }
+    label { display: block; margin-bottom: 7px; font-size: 14px; font-weight: 650; }
+    input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #ccd9d1;
+      border-radius: 9px;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus { outline: 3px solid #cfe7d9; border-color: var(--green); }
+    .profile-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .device-row, .location-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f5f8f6;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .status-dot {
+      flex: 0 0 auto;
+      width: 9px;
+      height: 9px;
+      margin-top: 5px;
+      border-radius: 50%;
+      background: #a7b3ad;
+    }
+    .status-dot.good { background: #2b9a68; }
+    .status-dot.bad { background: #d35151; }
+
+    .camera-box {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 220px;
+      margin-bottom: 12px;
+      overflow: hidden;
+      border-radius: 12px;
+      color: #d7e5df;
+      background: #183a34;
+    }
+    .camera-box video, .camera-box img {
+      display: block;
+      width: 100%;
+      max-height: 330px;
+      object-fit: cover;
+    }
+    .camera-placeholder { padding: 28px; text-align: center; line-height: 1.65; }
+    .camera-placeholder strong { display: block; margin-bottom: 5px; font-size: 16px; }
+    .camera-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+    .btn {
+      min-height: 42px;
+      padding: 10px 15px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font-weight: 700;
+    }
+    .btn-primary { color: #fff; background: var(--green); }
+    .btn-primary:hover { background: #105641; }
+    .btn-secondary { color: var(--green-dark); border-color: #cbd9d0; background: #fff; }
+    .btn-danger { color: #fff; background: var(--red); }
+    .btn:disabled { cursor: not-allowed; opacity: .48; }
+    .wide { width: 100%; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+
+    .state {
+      margin: 12px 0;
+      padding: 12px;
+      border-radius: 9px;
+      color: var(--muted);
+      background: #f5f8f6;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .state.success { color: #15583d; background: #e9f6ee; }
+    .state.error { color: #8d2929; background: #fff0ef; }
+    .state.warning { color: #754d12; background: #fff7e6; }
+    .verification-warning {
+      margin-top: 12px;
+      padding: 11px;
+      border: 1px solid #efdfb9;
+      border-radius: 9px;
+      color: #704e17;
+      background: #fff9eb;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 24px 0 12px;
+    }
+    .log-head h2 { margin: 0; font-size: 19px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    th { color: var(--muted); font-weight: 650; }
+    .tag {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 99px;
+      color: #14583d;
+      background: #e8f4ec;
+      font-size: 12px;
+    }
+    .tag.out { color: #72500f; background: #fff3d7; }
+    .empty { padding: 22px 10px; color: var(--muted); text-align: center; }
+    dialog {
+      width: min(520px, calc(100% - 28px));
+      max-height: 90vh;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    dialog::backdrop { background: rgb(10 28 23 / 65%); }
+    .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dialog-head h2 { margin: 0; font-size: 18px; }
+    #savedPhoto { display: block; max-width: 100%; max-height: 68vh; margin: 16px auto 0; border-radius: 9px; }
+    footer { padding: 15px 0 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .top-actions .today { margin-left: 4px; }
+    .view-switch {
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: 9px;
+      color: #fff;
+      background: rgb(255 255 255 / 8%);
+      font-weight: 700;
+    }
+    .view-switch:hover { background: rgb(255 255 255 / 16%); }
+    .worker-view[hidden], #supervisorView[hidden] { display: none !important; }
+    .supervisor-header {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin: 24px 0 16px;
+    }
+    .supervisor-header h1 { margin: 0; }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-row input {
+      width: 180px;
+      min-height: 40px;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      min-height: 112px;
+      padding: 17px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .stat-label { color: var(--muted); font-size: 13px; }
+    .stat-value {
+      margin-top: 8px;
+      color: var(--green-dark);
+      font-size: 28px;
+      font-weight: 800;
+    }
+    .supervisor-table td { vertical-align: middle; }
+    .employee-cell { white-space: normal; min-width: 150px; }
+    .employee-cell strong { display: block; }
+    .employee-cell span { color: var(--muted); font-size: 12px; }
+    .location-link { color: var(--green); text-decoration: none; font-weight: 700; }
+    .location-link:hover { text-decoration: underline; }
+
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; }
+      .heading { align-items: flex-start; flex-direction: column; }
+      .clock { font-size: 22px; }
+      .topbar { padding: 12px 16px; }
+      .today { font-size: 12px; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .supervisor-header { align-items: flex-start; flex-direction: column; }
+      .top-actions { align-items: flex-end; flex-direction: column-reverse; }
+    }
+    @media (max-width: 440px) {
+      main { width: min(100% - 20px, 1120px); margin-top: 16px; }
+      .card { padding: 16px; }
+      .profile-row { grid-template-columns: 1fr; gap: 0; }
+      .actions { grid-template-columns: 1fr; }
+      .brand-caption { display: none; }
+      .brand-name { font-size: 15px; line-height: 1.25; }
+      .brand-mark { width: 36px; height: 36px; }
+      .top-actions { max-width: 105px; }
+      .view-switch { width: 105px; padding-inline: 8px; font-size: 12px; }
+      .supervisor-header h1, .heading h1 { font-size: 24px; }
+      .filter-row { width: 100%; }
+      .filter-row input { width: 100%; }
+      .stats-grid { gap: 8px; }
+      .stat-card { min-height: 96px; padding: 13px; }
+      .stat-value { font-size: 23px; }
+      .log-head { align-items: flex-start; flex-direction: column; }
+      .log-head .camera-actions { width: 100%; }
+      .log-head .camera-actions .btn { flex: 1; }
+      .camera-box { min-height: 190px; }
+      .camera-actions .btn { flex: 1 1 120px; }
+      .table-wrap { margin-inline: -16px; padding-inline: 16px; }
+      table { min-width: 620px; }
+      input, .btn { font-size: 16px; }
+    }
+    @media (max-width: 360px) {
+      main { width: min(100% - 12px, 1120px); }
+      .topbar { padding-inline: 10px; }
+      .brand { gap: 7px; }
+      .brand-name { max-width: 150px; }
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">ر</div>
+      <div>
+        <div class="brand-name">الرحمة للمقاولات الكهروميكانيكية</div>
+        <div class="brand-caption">نظام الحضور والانصراف</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="today" id="today"></div>
+      <button class="view-switch" id="switchView" type="button">لوحة المشرف</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice worker-view" id="demoNotice">
+      <strong>نسخة تجريبية:</strong>
+      نموذج تجريبي: تُخزّن بيانات الحضور والصور محلياً في هذا المتصفح فقط، من دون تشفير أو خادم مركزي. لا توجد مطابقة آلية للوجه ولا قفل فعلي للأجهزة. لا تستخدم بيانات حقيقية أو تعتمد عليه كسجل رسمي.
+    </div>
+
+    <section id="supervisorView" hidden>
+      <div class="supervisor-header">
+        <div>
+          <h1>لوحة المشرف</h1>
+          <div class="subheading">متابعة الحضور والانصراف المسجلة على هذا الجهاز.</div>
+        </div>
+        <div class="filter-row">
+          <input id="supervisorSearch" type="search" placeholder="بحث بالاسم أو الرقم">
+          <input id="supervisorDate" type="date" aria-label="تصفية حسب التاريخ">
+          <button class="btn btn-secondary" id="supervisorRefresh" type="button">تحديث</button>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-label">إجمالي الحركات</div><div class="stat-value" id="statTotal">0</div></article>
+        <article class="stat-card"><div class="stat-label">حركات الحضور</div><div class="stat-value" id="statIn">0</div></article>
+        <article class="stat-card"><div class="stat-label">حركات الانصراف</div><div class="stat-value" id="statOut">0</div></article>
+        <article class="stat-card"><div class="stat-label">عمال مسجلون</div><div class="stat-value" id="statWorkers">0</div></article>
+      </div>
+      <section class="card">
+        <div class="log-head">
+          <h2>حركات العمال</h2>
+          <button class="btn btn-secondary" id="supervisorCsv" type="button">تنزيل التقرير</button>
+        </div>
+        <div class="table-wrap">
+          <table class="supervisor-table">
+            <thead>
+              <tr>
+                <th>العامل</th>
+                <th>الحركة</th>
+                <th>التاريخ والوقت</th>
+                <th>الموقع</th>
+                <th>الدقة</th>
+                <th>الصورة</th>
+              </tr>
+            </thead>
+            <tbody id="supervisorLogBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+
+    <section class="heading worker-view" id="workerHeading" aria-label="ملخص اليوم">
+      <div>
+        <h1>تسجيل الحضور</h1>
+        <div class="subheading">سجّل بياناتك والتقط صورة وحدد موقعك عند تسجيل الحركة.</div>
+      </div>
+      <div class="clock" id="clock" aria-live="polite"></div>
+    </section>
+
+    <div class="layout worker-view" id="workerLayout">
+      <section class="card">
+        <h2>بيانات الموظف والجهاز</h2>
+        <div class="profile-row">
+          <div class="field">
+            <label for="employeeName">اسم الموظف</label>
+            <input id="employeeName" autocomplete="name" maxlength="80" placeholder="مثال: أحمد محمد">
+          </div>
+          <div class="field">
+            <label for="employeeId">الرقم الوظيفي</label>
+            <input id="employeeId" autocomplete="off" maxlength="40" placeholder="مثال: 1024">
+          </div>
+        </div>
+        <div class="device-row" id="deviceState">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>أدخل الرقم الوظيفي لتسجيل هذا المتصفح كجهاز الموظف.</span>
+        </div>
+
+        <h2 style="margin-top:22px">صورة التحقق</h2>
+        <div class="camera-box" id="cameraBox">
+          <div class="camera-placeholder" id="cameraPlaceholder">
+            <strong>الصورة مطلوبة عند كل تسجيل</strong>
+            اسمح باستخدام الكاميرا ثم التقط صورة واضحة للوجه.
+          </div>
+        </div>
+        <div class="camera-actions">
+          <button class="btn btn-secondary" id="startCamera" type="button">تشغيل الكاميرا</button>
+          <button class="btn btn-primary" id="capturePhoto" type="button" disabled>التقاط صورة</button>
+          <button class="btn btn-secondary" id="clearPhoto" type="button" disabled>إعادة التصوير</button>
+        </div>
+        <label class="consent-row" for="photoConsent">
+          <input id="photoConsent" type="checkbox">
+          أوافق على التقاط صورتي عند التسجيل وحفظها محلياً مع السجل لمراجعتها.
+        </label>
+        <div class="verification-warning">
+          الصورة المحفوظة لا تُرسل للمسؤول أو لأي خادم. لا توجد مقارنة آلية مع صورة مرجعية؛ مراجعة الصورة يدوية على هذا الجهاز فقط.
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>الموقع وتسجيل الحركة</h2>
+        <div class="location-row" id="locationState">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>سيطلب المتصفح إذن الموقع عند التسجيل. يلزم HTTPS أو localhost.</span>
+        </div>
+        <div class="state warning" id="appState" role="status" aria-live="polite">
+          أكمل بيانات الموظف والتقط صورة قبل تسجيل الحضور أو الانصراف.
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="checkIn" type="button">تسجيل حضور</button>
+          <button class="btn btn-secondary" id="checkOut" type="button">تسجيل انصراف</button>
+        </div>
+        <button class="btn btn-secondary wide" id="resetDevice" type="button" style="margin-top:12px">
+          إعادة ربط هذا المتصفح (تجريبي)
+        </button>
+      </section>
+    </div>
+
+    <section class="card worker-view" id="workerLogCard" style="margin-top:18px">
+      <div class="log-head">
+        <h2>سجل هذا المتصفح</h2>
+        <div class="camera-actions">
+          <button class="btn btn-secondary" id="downloadLog" type="button">تنزيل السجل CSV</button>
+          <button class="btn btn-secondary" id="clearLog" type="button">مسح السجل والصور</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الموظف</th>
+              <th>الحركة</th>
+              <th>التاريخ والوقت</th>
+              <th>الموقع</th>
+              <th>دقة الموقع</th>
+              <th>الصورة</th>
+            </tr>
+          </thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </section>
+    <dialog id="photoDialog" aria-labelledby="photoDialogTitle">
+      <div class="dialog-head">
+        <h2 id="photoDialogTitle">صورة التسجيل</h2>
+        <button class="btn btn-secondary" id="closePhotoDialog" type="button">إغلاق</button>
+      </div>
+      <img id="savedPhoto" alt="الصورة المحفوظة مع حركة الحضور">
+    </dialog>
+    <footer>
+      لا يتم تتبع الموقع في الخلفية. الموقع والصورة يُطلبان عند التسجيل فقط. احذف السجل عند عدم الحاجة إليه؛ بيانات هذا النموذج محلية وغير مشفرة، ولا يراها المسؤول عن بُعد.
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var STORAGE_KEYS = {
+        device: "dawami.demo.device.v1",
+        log: "dawami.demo.log.v1"
+      };
+      var stream = null;
+      var photoData = "";
+      var activeVideo = null;
+      var busy = false;
+      var currentView = "worker";
+      var nameInput = document.getElementById("employeeName");
+      var idInput = document.getElementById("employeeId");
+      var stateBox = document.getElementById("appState");
+      var deviceBox = document.getElementById("deviceState");
+      var locationBox = document.getElementById("locationState");
+      var cameraBox = document.getElementById("cameraBox");
+
+      function safeRead(key, fallback) {
+        try {
+          var value = localStorage.getItem(key);
+          return value ? JSON.parse(value) : fallback;
+        } catch (error) {
+          showState("تعذر قراءة بيانات المتصفح. قد تكون مساحة التخزين معطلة.", "error");
+          return fallback;
+        }
+      }
+
+      function safeWrite(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (error) {
+          showState("تعذر الحفظ في المتصفح. قد تكون مساحة التخزين ممتلئة؛ نزّل السجل أو امسحه وحاول مجدداً.", "error");
+          return false;
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      }
+
+      function showState(message, type) {
+        stateBox.textContent = message;
+        stateBox.className = "state " + (type || "");
+      }
+
+      function paintIndicator(container, text, good) {
+        container.querySelector("span:last-child").textContent = text;
+        var dot = container.querySelector(".status-dot");
+        dot.className = "status-dot " + (good ? "good" : "");
+      }
+
+      function deviceRecord() {
+        return safeRead(STORAGE_KEYS.device, null);
+      }
+
+      function refreshDevice() {
+        var id = idInput.value.trim();
+        var record = deviceRecord();
+        if (!id) {
+          paintIndicator(deviceBox, "أدخل الرقم الوظيفي لتسجيل هذا المتصفح كجهاز الموظف.", false);
+          return;
+        }
+        if (record && record.employeeId !== id) {
+          paintIndicator(deviceBox, "هذا المتصفح مرتبط بالرقم " + record.employeeId + ". استخدم إعادة الربط التجريبية لتغييره.", false);
+          return;
+        }
+        if (!record) {
+          record = { employeeId: id, token: createToken(), createdAt: new Date().toISOString() };
+          if (!safeWrite(STORAGE_KEYS.device, record)) return;
+        }
+        paintIndicator(deviceBox, "هذا المتصفح مسجل محلياً للموظف " + record.employeeId + ".", true);
+      }
+
+      function createToken() {
+        if (window.crypto && window.crypto.getRandomValues) {
+          var bytes = new Uint8Array(24);
+          window.crypto.getRandomValues(bytes);
+          return Array.from(bytes, function (byte) { return byte.toString(16).padStart(2, "0"); }).join("");
+        }
+        return String(Date.now()) + Math.random().toString(36).slice(2);
+      }
+
+      function updateTime() {
+        var now = new Date();
+        document.getElementById("clock").textContent = new Intl.DateTimeFormat("ar-EG", {
+          hour: "2-digit", minute: "2-digit", second: "2-digit"
+        }).format(now);
+        document.getElementById("today").textContent = new Intl.DateTimeFormat("ar-EG", {
+          weekday: "long", year: "numeric", month: "long", day: "numeric"
+        }).format(now);
+      }
+
+      function stopCamera() {
+        if (stream) {
+          stream.getTracks().forEach(function (track) { track.stop(); });
+          stream = null;
+        }
+        activeVideo = null;
+      }
+
+      async function startCamera() {
+        if (!document.getElementById("photoConsent").checked) {
+          showState("وافق على التقاط الصورة وحفظها محلياً قبل تشغيل الكاميرا.", "warning");
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showState("الكاميرا غير متاحة. افتح الصفحة عبر HTTPS أو localhost واستخدم متصفحاً حديثاً.", "error");
+          return;
+        }
+        try {
+          stopCamera();
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 540 } }
+          });
+          var video = document.createElement("video");
+          video.autoplay = true;
+          video.muted = true;
+          video.playsInline = true;
+          video.srcObject = stream;
+          cameraBox.replaceChildren(video);
+          activeVideo = video;
+          document.getElementById("capturePhoto").disabled = false;
+          showState("الكاميرا تعمل. التقط صورة واضحة قبل التسجيل.", "");
+        } catch (error) {
+          showState("تعذر تشغيل الكاميرا. تحقق من الإذن وأن الكاميرا غير مستخدمة في تطبيق آخر.", "error");
+        }
+      }
+
+      function capturePhoto() {
+        if (!document.getElementById("photoConsent").checked) {
+          stopCamera();
+          showState("يلزم الموافقة على حفظ الصورة قبل التقاطها.", "warning");
+          return;
+        }
+        if (!activeVideo || !activeVideo.videoWidth) {
+          showState("انتظر حتى تظهر صورة الكاميرا ثم حاول مرة أخرى.", "error");
+          return;
+        }
+        var canvas = document.createElement("canvas");
+        var scale = Math.min(1, 640 / activeVideo.videoWidth, 480 / activeVideo.videoHeight);
+        canvas.width = Math.round(activeVideo.videoWidth * scale);
+        canvas.height = Math.round(activeVideo.videoHeight * scale);
+        canvas.getContext("2d").drawImage(activeVideo, 0, 0);
+        photoData = canvas.toDataURL("image/jpeg", 0.68);
+        stopCamera();
+        var image = document.createElement("img");
+        image.alt = "الصورة الملتقطة";
+        image.src = photoData;
+        cameraBox.replaceChildren(image);
+        document.getElementById("capturePhoto").disabled = true;
+        document.getElementById("clearPhoto").disabled = false;
+        showState("تم التقاط الصورة. تنبيه: هذه النسخة لا تطابق الوجه آلياً.", "warning");
+      }
+
+      async function getLocation() {
+        if (!navigator.geolocation) throw new Error("المتصفح لا يدعم تحديد الموقع.");
+        return new Promise(function (resolve, reject) {
+          navigator.geolocation.getCurrentPosition(resolve, function (error) {
+            var messages = {
+              1: "لم يتم منح إذن الموقع.",
+              2: "تعذر تحديد الموقع. تحقق من إعدادات GPS.",
+              3: "انتهت مهلة طلب الموقع. حاول مرة أخرى."
+            };
+            reject(new Error(messages[error.code] || "تعذر تحديد الموقع."));
+          }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+        });
+      }
+
+      function getLog() {
+        var log = safeRead(STORAGE_KEYS.log, []);
+        return Array.isArray(log) ? log : [];
+      }
+
+      function renderLog() {
+        var body = document.getElementById("logBody");
+        var entries = getLog().slice().reverse();
+        if (!entries.length) {
+          body.innerHTML = '<tr><td class="empty" colspan="6">لا توجد حركات مسجلة في هذا المتصفح.</td></tr>';
+          return;
+        }
+        body.innerHTML = entries.map(function (entry) {
+          var type = entry.action === "in" ? "حضور" : "انصراف";
+          var date = new Date(entry.at);
+          var location = Number.isFinite(entry.latitude) && Number.isFinite(entry.longitude)
+            ? escapeHtml(entry.latitude.toFixed(5) + ", " + entry.longitude.toFixed(5))
+            : "غير متاح";
+          return "<tr><td>" + escapeHtml(entry.employeeName) + " (" + escapeHtml(entry.employeeId) + ")</td>" +
+            '<td><span class="tag ' + (entry.action === "out" ? "out" : "") + '">' + type + "</span></td>" +
+            "<td>" + escapeHtml(new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(date)) + "</td>" +
+            "<td>" + location + "</td><td>" + Math.round(entry.accuracy) + " م</td>" +
+            '<td><button class="btn btn-secondary view-photo" type="button" data-entry-id="' + escapeHtml(entry.id) + '"' +
+            (entry.photo ? "" : " disabled") + ">عرض الصورة</button></td></tr>";
+        }).join("");
+      }
+
+      async function register(action) {
+        if (busy) return;
+        var name = nameInput.value.trim();
+        var id = idInput.value.trim();
+        if (!name || !id) {
+          showState("أدخل اسم الموظف والرقم الوظيفي.", "error");
+          return;
+        }
+        if (!photoData) {
+          showState("التقط صورة قبل تسجيل الحركة.", "error");
+          return;
+        }
+        if (!document.getElementById("photoConsent").checked) {
+          showState("وافق على حفظ الصورة لهذا التسجيل.", "error");
+          return;
+        }
+        var device = deviceRecord();
+        if (!device) {
+          refreshDevice();
+          device = deviceRecord();
+        }
+        if (!device || device.employeeId !== id) {
+          showState("هذا المتصفح مرتبط بموظف آخر. استخدم إعادة الربط التجريبية أولاً.", "error");
+          return;
+        }
+        busy = true;
+        document.getElementById("checkIn").disabled = true;
+        document.getElementById("checkOut").disabled = true;
+        showState("جارٍ طلب الموقع وتسجيل الحركة...", "");
+        try {
+          var position = await getLocation();
+          var entry = {
+            id: createToken(),
+            employeeName: name,
+            employeeId: id,
+            action: action,
+            at: new Date().toISOString(),
+            latitude: position.coords.latitude,
+            longitude: position.coords.longitude,
+            accuracy: position.coords.accuracy,
+            photo: photoData,
+            photoConsentAt: new Date().toISOString()
+          };
+          var log = getLog();
+          log.push(entry);
+          if (!safeWrite(STORAGE_KEYS.log, log)) return;
+          paintIndicator(locationBox,
+            "تم تحديد الموقع بدقة تقريبية " + Math.round(position.coords.accuracy) + " متر. الموقع محفوظ في هذا المتصفح فقط.",
+            true);
+          showState("تم تسجيل " + (action === "in" ? "الحضور" : "الانصراف") + " محلياً. لم يتم التحقق من تطابق الوجه.", "success");
+          renderLog();
+          photoData = "";
+          document.getElementById("photoConsent").checked = false;
+          cameraBox.innerHTML = '<div class="camera-placeholder" id="cameraPlaceholder"><strong>الصورة مطلوبة عند كل تسجيل</strong>اسمح باستخدام الكاميرا ثم التقط صورة واضحة للوجه.</div>';
+          document.getElementById("clearPhoto").disabled = true;
+        } catch (error) {
+          showState(error.message || "تعذر تسجيل الحركة.", "error");
+        } finally {
+          busy = false;
+          document.getElementById("checkIn").disabled = false;
+          document.getElementById("checkOut").disabled = false;
+        }
+      }
+
+      function downloadCsv() {
+        var rows = [["الاسم", "الرقم الوظيفي", "الحركة", "التاريخ والوقت", "خط العرض", "خط الطول", "دقة الموقع", "صورة محفوظة"]];
+        getLog().forEach(function (entry) {
+          rows.push([
+            entry.employeeName,
+            entry.employeeId,
+            entry.action === "in" ? "حضور" : "انصراف",
+            entry.at,
+            entry.latitude,
+            entry.longitude,
+            entry.accuracy,
+            entry.photo ? "نعم" : "لا"
+          ]);
+        });
+        var csv = "\uFEFF" + rows.map(function (row) {
+          return row.map(function (cell) {
+            var value = String(cell == null ? "" : cell);
+            if (/^[\u0000-\u0020]*[=+\-@]/.test(value)) value = "'" + value;
+            return '"' + value.replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+        var url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+        var link = document.createElement("a");
+        link.href = url;
+        link.download = "dawami-attendance.csv";
+        link.click();
+        URL.revokeObjectURL(url);
+      }
+
+      function filteredSupervisorLog() {
+        var search = document.getElementById("supervisorSearch").value.trim().toLowerCase();
+        var date = document.getElementById("supervisorDate").value;
+        return getLog().filter(function (entry) {
+          var matchesSearch = !search ||
+            entry.employeeName.toLowerCase().indexOf(search) !== -1 ||
+            entry.employeeId.toLowerCase().indexOf(search) !== -1;
+          var matchesDate = !date || entry.at.slice(0, 10) === date;
+          return matchesSearch && matchesDate;
+        });
+      }
+
+      function renderSupervisor() {
+        var entries = filteredSupervisorLog();
+        var allEntries = getLog();
+        document.getElementById("statTotal").textContent = allEntries.length;
+        document.getElementById("statIn").textContent = allEntries.filter(function (entry) { return entry.action === "in"; }).length;
+        document.getElementById("statOut").textContent = allEntries.filter(function (entry) { return entry.action === "out"; }).length;
+        document.getElementById("statWorkers").textContent = new Set(allEntries.map(function (entry) { return entry.employeeId; })).size;
+
+        var body = document.getElementById("supervisorLogBody");
+        if (!entries.length) {
+          body.innerHTML = '<tr><td class="empty" colspan="6">لا توجد نتائج مطابقة للفلاتر.</td></tr>';
+          return;
+        }
+        body.innerHTML = entries.slice().reverse().map(function (entry) {
+          var date = new Date(entry.at);
+          var mapLink = "https://www.google.com/maps?q=" + encodeURIComponent(entry.latitude + "," + entry.longitude);
+          var location = Number.isFinite(entry.latitude) && Number.isFinite(entry.longitude)
+            ? '<a class="location-link" href="' + mapLink + '" target="_blank" rel="noopener">فتح الموقع</a>'
+            : "غير متاح";
+          var type = entry.action === "in" ? "حضور" : "انصراف";
+          return "<tr>" +
+            '<td class="employee-cell"><strong>' + escapeHtml(entry.employeeName) + "</strong><span>" + escapeHtml(entry.employeeId) + "</span></td>" +
+            '<td><span class="tag ' + (entry.action === "out" ? "out" : "") + '">' + type + "</span></td>" +
+            "<td>" + escapeHtml(new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(date)) + "</td>" +
+            "<td>" + location + "</td>" +
+            "<td>" + Math.round(entry.accuracy) + " م</td>" +
+            '<td><button class="btn btn-secondary view-photo" type="button" data-entry-id="' + escapeHtml(entry.id) + '"' +
+            (entry.photo ? "" : " disabled") + ">عرض الصورة</button></td></tr>";
+        }).join("");
+      }
+
+      function setView(view) {
+        currentView = view;
+        var isSupervisor = view === "supervisor";
+        document.getElementById("supervisorView").hidden = !isSupervisor;
+        document.querySelectorAll(".worker-view").forEach(function (element) {
+          element.hidden = isSupervisor;
+        });
+        document.getElementById("switchView").textContent = isSupervisor ? "تسجيل العمال" : "لوحة المشرف";
+        if (isSupervisor) renderSupervisor();
+      }
+
+      document.getElementById("startCamera").addEventListener("click", startCamera);
+      document.getElementById("capturePhoto").addEventListener("click", capturePhoto);
+      document.getElementById("clearPhoto").addEventListener("click", function () {
+        photoData = "";
+        cameraBox.innerHTML = '<div class="camera-placeholder" id="cameraPlaceholder"><strong>الصورة مطلوبة عند كل تسجيل</strong>اسمح باستخدام الكاميرا ثم التقط صورة واضحة للوجه.</div>';
+        document.getElementById("capturePhoto").disabled = true;
+        document.getElementById("clearPhoto").disabled = true;
+        showState("التقط صورة جديدة قبل التسجيل.", "");
+      });
+      nameInput.addEventListener("input", refreshDevice);
+      idInput.addEventListener("input", refreshDevice);
+      document.getElementById("checkIn").addEventListener("click", function () { register("in"); });
+      document.getElementById("checkOut").addEventListener("click", function () { register("out"); });
+      document.getElementById("downloadLog").addEventListener("click", downloadCsv);
+      document.getElementById("logBody").addEventListener("click", function (event) {
+        var button = event.target.closest(".view-photo");
+        if (!button) return;
+        var entry = getLog().find(function (item) { return item.id === button.dataset.entryId; });
+        if (!entry || !entry.photo) {
+          showState("الصورة غير متاحة لهذا السجل.", "error");
+          return;
+        }
+        document.getElementById("savedPhoto").src = entry.photo;
+        document.getElementById("photoDialog").showModal();
+      });
+      document.getElementById("closePhotoDialog").addEventListener("click", function () {
+        document.getElementById("photoDialog").close();
+        document.getElementById("savedPhoto").removeAttribute("src");
+      });
+      document.getElementById("clearLog").addEventListener("click", function () {
+        if (!getLog().length) {
+          showState("لا يوجد سجل لمسحه.", "warning");
+          return;
+        }
+        if (!window.confirm("سيتم حذف كل الحركات والصور المخزنة في هذا المتصفح نهائياً. هل تريد المتابعة؟")) return;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.log);
+        } catch (error) {
+          showState("تعذر مسح السجل من مساحة تخزين المتصفح.", "error");
+          return;
+        }
+        renderLog();
+        showState("تم مسح السجل والصور من هذا المتصفح.", "success");
+      });
+      document.getElementById("resetDevice").addEventListener("click", function () {
+        if (!window.confirm("سيؤدي ذلك إلى فك ربط هذا المتصفح محلياً فقط. هل تريد المتابعة؟")) return;
+        localStorage.removeItem(STORAGE_KEYS.device);
+        refreshDevice();
+        showState("تم فك الربط المحلي. هذا لا يفك قيداً على خادم أو أجهزة أخرى.", "warning");
+      });
+      document.getElementById("switchView").addEventListener("click", function () {
+        setView(currentView === "worker" ? "supervisor" : "worker");
+      });
+      document.getElementById("supervisorSearch").addEventListener("input", renderSupervisor);
+      document.getElementById("supervisorDate").addEventListener("change", renderSupervisor);
+      document.getElementById("supervisorRefresh").addEventListener("click", renderSupervisor);
+      document.getElementById("supervisorCsv").addEventListener("click", downloadCsv);
+      document.getElementById("supervisorLogBody").addEventListener("click", function (event) {
+        var button = event.target.closest(".view-photo");
+        if (!button) return;
+        var entry = getLog().find(function (item) { return item.id === button.dataset.entryId; });
+        if (!entry || !entry.photo) return;
+        document.getElementById("savedPhoto").src = entry.photo;
+        document.getElementById("photoDialog").showModal();
+      });
+
+      updateTime();
+      window.setInterval(updateTime, 1000);
+      renderLog();
+      refreshDevice();
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./sw.js").catch(function () {});
+      }
+    }());
+  </script>
+</body>
+</html>
