@@ -247,70 +247,12 @@
 
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .top-actions .today { margin-left: 4px; }
-    .view-switch {
-      min-height: 38px;
-      padding: 8px 12px;
-      border: 1px solid rgb(255 255 255 / 28%);
-      border-radius: 9px;
-      color: #fff;
-      background: rgb(255 255 255 / 8%);
-      font-weight: 700;
-    }
-    .view-switch:hover { background: rgb(255 255 255 / 16%); }
-    .worker-view[hidden], #supervisorView[hidden] { display: none !important; }
-    .supervisor-header {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 16px;
-      margin: 24px 0 16px;
-    }
-    .supervisor-header h1 { margin: 0; }
-    .filter-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .filter-row input {
-      width: 180px;
-      min-height: 40px;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .stat-card {
-      min-height: 112px;
-      padding: 17px;
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      background: #fff;
-    }
-    .stat-label { color: var(--muted); font-size: 13px; }
-    .stat-value {
-      margin-top: 8px;
-      color: var(--green-dark);
-      font-size: 28px;
-      font-weight: 800;
-    }
-    .supervisor-table td { vertical-align: middle; }
-    .employee-cell { white-space: normal; min-width: 150px; }
-    .employee-cell strong { display: block; }
-    .employee-cell span { color: var(--muted); font-size: 12px; }
-    .location-link { color: var(--green); text-decoration: none; font-weight: 700; }
-    .location-link:hover { text-decoration: underline; }
-
     @media (max-width: 760px) {
       .layout { grid-template-columns: 1fr; }
       .heading { align-items: flex-start; flex-direction: column; }
       .clock { font-size: 22px; }
       .topbar { padding: 12px 16px; }
       .today { font-size: 12px; }
-      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .supervisor-header { align-items: flex-start; flex-direction: column; }
       .top-actions { align-items: flex-end; flex-direction: column-reverse; }
     }
     @media (max-width: 440px) {
@@ -322,13 +264,6 @@
       .brand-name { font-size: 15px; line-height: 1.25; }
       .brand-mark { width: 36px; height: 36px; }
       .top-actions { max-width: 105px; }
-      .view-switch { width: 105px; padding-inline: 8px; font-size: 12px; }
-      .supervisor-header h1, .heading h1 { font-size: 24px; }
-      .filter-row { width: 100%; }
-      .filter-row input { width: 100%; }
-      .stats-grid { gap: 8px; }
-      .stat-card { min-height: 96px; padding: 13px; }
-      .stat-value { font-size: 23px; }
       .log-head { align-items: flex-start; flex-direction: column; }
       .log-head .camera-actions { width: 100%; }
       .log-head .camera-actions .btn { flex: 1; }
@@ -343,7 +278,6 @@
       .topbar { padding-inline: 10px; }
       .brand { gap: 7px; }
       .brand-name { max-width: 150px; }
-      .stats-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -358,7 +292,6 @@
     </div>
     <div class="top-actions">
       <div class="today" id="today"></div>
-      <button class="view-switch" id="switchView" type="button">لوحة المشرف</button>
     </div>
   </header>
 
@@ -367,47 +300,6 @@
       <strong>نسخة تجريبية:</strong>
       نموذج تجريبي: تُخزّن بيانات الحضور والصور محلياً في هذا المتصفح فقط، من دون تشفير أو خادم مركزي. لا توجد مطابقة آلية للوجه ولا قفل فعلي للأجهزة. لا تستخدم بيانات حقيقية أو تعتمد عليه كسجل رسمي.
     </div>
-
-    <section id="supervisorView" hidden>
-      <div class="supervisor-header">
-        <div>
-          <h1>لوحة المشرف</h1>
-          <div class="subheading">متابعة الحضور والانصراف المسجلة على هذا الجهاز.</div>
-        </div>
-        <div class="filter-row">
-          <input id="supervisorSearch" type="search" placeholder="بحث بالاسم أو الرقم">
-          <input id="supervisorDate" type="date" aria-label="تصفية حسب التاريخ">
-          <button class="btn btn-secondary" id="supervisorRefresh" type="button">تحديث</button>
-        </div>
-      </div>
-      <div class="stats-grid">
-        <article class="stat-card"><div class="stat-label">إجمالي الحركات</div><div class="stat-value" id="statTotal">0</div></article>
-        <article class="stat-card"><div class="stat-label">حركات الحضور</div><div class="stat-value" id="statIn">0</div></article>
-        <article class="stat-card"><div class="stat-label">حركات الانصراف</div><div class="stat-value" id="statOut">0</div></article>
-        <article class="stat-card"><div class="stat-label">عمال مسجلون</div><div class="stat-value" id="statWorkers">0</div></article>
-      </div>
-      <section class="card">
-        <div class="log-head">
-          <h2>حركات العمال</h2>
-          <button class="btn btn-secondary" id="supervisorCsv" type="button">تنزيل التقرير</button>
-        </div>
-        <div class="table-wrap">
-          <table class="supervisor-table">
-            <thead>
-              <tr>
-                <th>العامل</th>
-                <th>الحركة</th>
-                <th>التاريخ والوقت</th>
-                <th>الموقع</th>
-                <th>الدقة</th>
-                <th>الصورة</th>
-              </tr>
-            </thead>
-            <tbody id="supervisorLogBody"></tbody>
-          </table>
-        </div>
-      </section>
-    </section>
 
     <section class="heading worker-view" id="workerHeading" aria-label="ملخص اليوم">
       <div>
@@ -425,14 +317,10 @@
             <label for="employeeName">اسم الموظف</label>
             <input id="employeeName" autocomplete="name" maxlength="80" placeholder="مثال: أحمد محمد">
           </div>
-          <div class="field">
-            <label for="employeeId">الرقم الوظيفي</label>
-            <input id="employeeId" autocomplete="off" maxlength="40" placeholder="مثال: 1024">
-          </div>
         </div>
         <div class="device-row" id="deviceState">
           <span class="status-dot" aria-hidden="true"></span>
-          <span>أدخل الرقم الوظيفي لتسجيل هذا المتصفح كجهاز الموظف.</span>
+          <span>أدخل اسم الموظف قبل تسجيل الحركة.</span>
         </div>
 
         <h2 style="margin-top:22px">صورة التحقق</h2>
@@ -469,9 +357,6 @@
           <button class="btn btn-primary" id="checkIn" type="button">تسجيل حضور</button>
           <button class="btn btn-secondary" id="checkOut" type="button">تسجيل انصراف</button>
         </div>
-        <button class="btn btn-secondary wide" id="resetDevice" type="button" style="margin-top:12px">
-          إعادة ربط هذا المتصفح (تجريبي)
-        </button>
       </section>
     </div>
 
@@ -523,9 +408,7 @@
       var photoData = "";
       var activeVideo = null;
       var busy = false;
-      var currentView = "worker";
       var nameInput = document.getElementById("employeeName");
-      var idInput = document.getElementById("employeeId");
       var stateBox = document.getElementById("appState");
       var deviceBox = document.getElementById("deviceState");
       var locationBox = document.getElementById("locationState");
@@ -573,21 +456,11 @@
       }
 
       function refreshDevice() {
-        var id = idInput.value.trim();
-        var record = deviceRecord();
-        if (!id) {
-          paintIndicator(deviceBox, "أدخل الرقم الوظيفي لتسجيل هذا المتصفح كجهاز الموظف.", false);
+        if (!nameInput.value.trim()) {
+          paintIndicator(deviceBox, "أدخل اسم الموظف قبل تسجيل الحركة.", false);
           return;
         }
-        if (record && record.employeeId !== id) {
-          paintIndicator(deviceBox, "هذا المتصفح مرتبط بالرقم " + record.employeeId + ". استخدم إعادة الربط التجريبية لتغييره.", false);
-          return;
-        }
-        if (!record) {
-          record = { employeeId: id, token: createToken(), createdAt: new Date().toISOString() };
-          if (!safeWrite(STORAGE_KEYS.device, record)) return;
-        }
-        paintIndicator(deviceBox, "هذا المتصفح مسجل محلياً للموظف " + record.employeeId + ".", true);
+        paintIndicator(deviceBox, "بيانات الموظف جاهزة للتسجيل.", true);
       }
 
       function createToken() {
@@ -704,7 +577,7 @@
           var location = Number.isFinite(entry.latitude) && Number.isFinite(entry.longitude)
             ? escapeHtml(entry.latitude.toFixed(5) + ", " + entry.longitude.toFixed(5))
             : "غير متاح";
-          return "<tr><td>" + escapeHtml(entry.employeeName) + " (" + escapeHtml(entry.employeeId) + ")</td>" +
+          return "<tr><td>" + escapeHtml(entry.employeeName) + "</td>" +
             '<td><span class="tag ' + (entry.action === "out" ? "out" : "") + '">' + type + "</span></td>" +
             "<td>" + escapeHtml(new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(date)) + "</td>" +
             "<td>" + location + "</td><td>" + Math.round(entry.accuracy) + " م</td>" +
@@ -716,9 +589,8 @@
       async function register(action) {
         if (busy) return;
         var name = nameInput.value.trim();
-        var id = idInput.value.trim();
-        if (!name || !id) {
-          showState("أدخل اسم الموظف والرقم الوظيفي.", "error");
+        if (!name) {
+          showState("أدخل اسم الموظف.", "error");
           return;
         }
         if (!photoData) {
@@ -727,15 +599,6 @@
         }
         if (!document.getElementById("photoConsent").checked) {
           showState("وافق على حفظ الصورة لهذا التسجيل.", "error");
-          return;
-        }
-        var device = deviceRecord();
-        if (!device) {
-          refreshDevice();
-          device = deviceRecord();
-        }
-        if (!device || device.employeeId !== id) {
-          showState("هذا المتصفح مرتبط بموظف آخر. استخدم إعادة الربط التجريبية أولاً.", "error");
           return;
         }
         busy = true;
@@ -747,7 +610,6 @@
           var entry = {
             id: createToken(),
             employeeName: name,
-            employeeId: id,
             action: action,
             at: new Date().toISOString(),
             latitude: position.coords.latitude,
@@ -778,11 +640,10 @@
       }
 
       function downloadCsv() {
-        var rows = [["الاسم", "الرقم الوظيفي", "الحركة", "التاريخ والوقت", "خط العرض", "خط الطول", "دقة الموقع", "صورة محفوظة"]];
+        var rows = [["الاسم", "الحركة", "التاريخ والوقت", "خط العرض", "خط الطول", "دقة الموقع", "صورة محفوظة"]];
         getLog().forEach(function (entry) {
           rows.push([
             entry.employeeName,
-            entry.employeeId,
             entry.action === "in" ? "حضور" : "انصراف",
             entry.at,
             entry.latitude,
@@ -806,60 +667,6 @@
         URL.revokeObjectURL(url);
       }
 
-      function filteredSupervisorLog() {
-        var search = document.getElementById("supervisorSearch").value.trim().toLowerCase();
-        var date = document.getElementById("supervisorDate").value;
-        return getLog().filter(function (entry) {
-          var matchesSearch = !search ||
-            entry.employeeName.toLowerCase().indexOf(search) !== -1 ||
-            entry.employeeId.toLowerCase().indexOf(search) !== -1;
-          var matchesDate = !date || entry.at.slice(0, 10) === date;
-          return matchesSearch && matchesDate;
-        });
-      }
-
-      function renderSupervisor() {
-        var entries = filteredSupervisorLog();
-        var allEntries = getLog();
-        document.getElementById("statTotal").textContent = allEntries.length;
-        document.getElementById("statIn").textContent = allEntries.filter(function (entry) { return entry.action === "in"; }).length;
-        document.getElementById("statOut").textContent = allEntries.filter(function (entry) { return entry.action === "out"; }).length;
-        document.getElementById("statWorkers").textContent = new Set(allEntries.map(function (entry) { return entry.employeeId; })).size;
-
-        var body = document.getElementById("supervisorLogBody");
-        if (!entries.length) {
-          body.innerHTML = '<tr><td class="empty" colspan="6">لا توجد نتائج مطابقة للفلاتر.</td></tr>';
-          return;
-        }
-        body.innerHTML = entries.slice().reverse().map(function (entry) {
-          var date = new Date(entry.at);
-          var mapLink = "https://www.google.com/maps?q=" + encodeURIComponent(entry.latitude + "," + entry.longitude);
-          var location = Number.isFinite(entry.latitude) && Number.isFinite(entry.longitude)
-            ? '<a class="location-link" href="' + mapLink + '" target="_blank" rel="noopener">فتح الموقع</a>'
-            : "غير متاح";
-          var type = entry.action === "in" ? "حضور" : "انصراف";
-          return "<tr>" +
-            '<td class="employee-cell"><strong>' + escapeHtml(entry.employeeName) + "</strong><span>" + escapeHtml(entry.employeeId) + "</span></td>" +
-            '<td><span class="tag ' + (entry.action === "out" ? "out" : "") + '">' + type + "</span></td>" +
-            "<td>" + escapeHtml(new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium", timeStyle: "short" }).format(date)) + "</td>" +
-            "<td>" + location + "</td>" +
-            "<td>" + Math.round(entry.accuracy) + " م</td>" +
-            '<td><button class="btn btn-secondary view-photo" type="button" data-entry-id="' + escapeHtml(entry.id) + '"' +
-            (entry.photo ? "" : " disabled") + ">عرض الصورة</button></td></tr>";
-        }).join("");
-      }
-
-      function setView(view) {
-        currentView = view;
-        var isSupervisor = view === "supervisor";
-        document.getElementById("supervisorView").hidden = !isSupervisor;
-        document.querySelectorAll(".worker-view").forEach(function (element) {
-          element.hidden = isSupervisor;
-        });
-        document.getElementById("switchView").textContent = isSupervisor ? "تسجيل العمال" : "لوحة المشرف";
-        if (isSupervisor) renderSupervisor();
-      }
-
       document.getElementById("startCamera").addEventListener("click", startCamera);
       document.getElementById("capturePhoto").addEventListener("click", capturePhoto);
       document.getElementById("clearPhoto").addEventListener("click", function () {
@@ -870,7 +677,6 @@
         showState("التقط صورة جديدة قبل التسجيل.", "");
       });
       nameInput.addEventListener("input", refreshDevice);
-      idInput.addEventListener("input", refreshDevice);
       document.getElementById("checkIn").addEventListener("click", function () { register("in"); });
       document.getElementById("checkOut").addEventListener("click", function () { register("out"); });
       document.getElementById("downloadLog").addEventListener("click", downloadCsv);
@@ -903,27 +709,6 @@
         }
         renderLog();
         showState("تم مسح السجل والصور من هذا المتصفح.", "success");
-      });
-      document.getElementById("resetDevice").addEventListener("click", function () {
-        if (!window.confirm("سيؤدي ذلك إلى فك ربط هذا المتصفح محلياً فقط. هل تريد المتابعة؟")) return;
-        localStorage.removeItem(STORAGE_KEYS.device);
-        refreshDevice();
-        showState("تم فك الربط المحلي. هذا لا يفك قيداً على خادم أو أجهزة أخرى.", "warning");
-      });
-      document.getElementById("switchView").addEventListener("click", function () {
-        setView(currentView === "worker" ? "supervisor" : "worker");
-      });
-      document.getElementById("supervisorSearch").addEventListener("input", renderSupervisor);
-      document.getElementById("supervisorDate").addEventListener("change", renderSupervisor);
-      document.getElementById("supervisorRefresh").addEventListener("click", renderSupervisor);
-      document.getElementById("supervisorCsv").addEventListener("click", downloadCsv);
-      document.getElementById("supervisorLogBody").addEventListener("click", function (event) {
-        var button = event.target.closest(".view-photo");
-        if (!button) return;
-        var entry = getLog().find(function (item) { return item.id === button.dataset.entryId; });
-        if (!entry || !entry.photo) return;
-        document.getElementById("savedPhoto").src = entry.photo;
-        document.getElementById("photoDialog").showModal();
       });
 
       updateTime();
